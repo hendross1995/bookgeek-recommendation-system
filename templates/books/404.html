@@ -1,0 +1,15 @@
+{% extends "books/base.html" %}
+
+{% block title %}Libro no encontrado - BookGeek{% endblock %}
+
+{% block content %}
+<div class="text-center mt-16">
+    <div class="text-9xl mb-6">📚</div>
+    <h1 class="text-6xl font-bold text-gray-800 mb-4">404</h1>
+    <h2 class="text-3xl font-semibold text-gray-600 mb-4">Libro no encontrado</h2>
+    <p class="text-lg text-gray-500 mb-8">Lo sentimos, el libro que buscas no existe en nuestra base de datos.</p>
+    <a href="{% url 'books:index' %}" class="bg-purple-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-purple-700 transition inline-block">
+        Volver al inicio
+    </a>
+</div>
+{% endblock %}

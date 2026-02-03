@@ -1,0 +1,43 @@
+# .gitignore - Archivos que NO se suben a GitHub
+
+# Entorno virtual
+venv/
+env/
+ENV/
+
+# Base de datos (se crea localmente)
+db.sqlite3
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Django
+*.log
+local_settings.py
+staticfiles/
+media/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Archivos temporales
+*.tmp
+*.bak
+*.swp
+
+# Entorno
+.env
+.env.local

@@ -1,0 +1,117 @@
+{% extends 'books/base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="gradient-bg rounded-2xl shadow-2xl p-12 text-white text-center mb-12">
+    <h2 class="text-5xl font-bold mb-4">Descubre tu próximo libro favorito</h2>
+     <div class="flex justify-center space-x-4">
+        <span class="bg-white/20 px-6 py-3 rounded-full">🔥 Popularity</span>
+        <span class="bg-white/20 px-6 py-3 rounded-full">🤝 Collaborative Filtering</span>
+        <span class="bg-white/20 px-6 py-3 rounded-full">📖 Content-Based</span>
+    </div>
+</div>
+
+<!-- Popular Books Section -->
+<div class="mb-12">
+    <h3 class="text-3xl font-bold text-gray-800 mb-6 flex items-center">
+        <span class="text-4xl mr-3">🔥</span> Libros Más Populares
+    </h3>
+    
+    <div id="popularBooks" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {% for book in popular_books %}
+        <a href="{% url 'books:detail' book.book_id %}" class="book-card bg-white rounded-xl shadow-md overflow-hidden block">
+            <div class="h-64 bg-gradient-to-br from-purple-400 to-indigo-500 flex items-center justify-center">
+                {% if book.book__cover_url %}
+                    <img src="{{ book.book__cover_url }}" alt="{{ book.book__title }}" class="h-full w-full object-cover">
+                {% else %}
+                    <span class="text-6xl">📚</span>
+                {% endif %}
+            </div>
+            <div class="p-4">
+                <h4 class="font-semibold text-gray-800 mb-1 truncate" title="{{ book.book__title }}">
+                    {{ book.book__title }}
+                </h4>
+                <p class="text-sm text-gray-500 mb-2 truncate">{{ book.book__author }}</p>
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center">
+                        <span class="star-rating text-sm">★★★★★</span>
+                        <span class="text-xs text-gray-500 ml-2">({{ book.count }})</span>
+                    </div>
+                    <span class="text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded-full">
+                        {{ book.avg_rating|floatformat:1 }}
+                    </span>
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <div class="col-span-4 text-center text-gray-500 py-12">
+            <p class="text-xl">No hay libros populares aún. ¡Agrega algunos ratings!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Personal Recommendations (se carga dinámicamente) -->
+<div id="personalSection" class="mb-12" style="display: none;">
+    <h3 class="text-3xl font-bold text-gray-800 mb-6 flex items-center">
+        <span class="text-4xl mr-3">🎯</span> Recomendado para ti
+        <span id="currentUserId" class="text-sm text-gray-500 ml-3"></span>
+    </h3>
+    <div id="personalRecs" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function loadPersonalRecommendations() {
+    const userId = document.getElementById('userId').value;
+    const userName = document.getElementById('userId').options[document.getElementById('userId').selectedIndex].text;
+    
+    if (!userId) {
+        alert('Por favor selecciona un usuario');
+        return;
+    }
+    
+    document.getElementById('currentUserId').textContent = `(${userName})`;
+    document.getElementById('personalSection').style.display = 'block';
+    
+    fetch(`/api/collaborative/${userId}/`)
+        .then(r => r.json())
+        .then(data => {
+            const container = document.getElementById('personalRecs');
+            container.innerHTML = '';
+            
+            if (data.books && data.books.length > 0) {
+                data.books.forEach(book => {
+                    container.innerHTML += `
+                        <a href="/book/${book.book_id}/" class="book-card bg-white rounded-xl shadow-md overflow-hidden block">
+                            <div class="h-64 bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                                ${book.cover_url ? 
+                                    `<img src="${book.cover_url}" class="h-full w-full object-cover">` : 
+                                    '<span class="text-6xl">📖</span>'}
+                            </div>
+                            <div class="p-4">
+                                <h4 class="font-semibold text-gray-800 mb-1 truncate">${book.title}</h4>
+                                <p class="text-sm text-gray-500 mb-2 truncate">${book.author}</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs text-gray-500">Predicción:</span>
+                                    <span class="text-sm font-bold text-purple-600">
+                                        ${book.predicted_rating.toFixed(2)} ★
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                });
+            } else {
+                container.innerHTML = '<div class="col-span-4 text-center text-gray-500 py-12"><p>No hay suficientes datos para generar recomendaciones personalizadas.</p></div>';
+            }
+        })
+        .catch(err => {
+            console.error('Error:', err);
+            const container = document.getElementById('personalRecs');
+            container.innerHTML = '<div class="col-span-4 text-center text-red-500 py-12"><p>❌ Error: Solo existen los usuarios 1, 2 y 3 en el sistema.</p></div>';
+        });
+}
+</script>
+{% endblock %}
